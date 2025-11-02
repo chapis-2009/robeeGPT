@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>RobeeGPT - Tu ayudante al motor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+    background: url('https://img.freepik.com/free-vector/metal-background-with-gears_1048-10669.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #chatBox {
+    width: 90%;
+    max-width: 600px;
+    background: rgba(0,0,0,0.85);
+    border: 2px solid #00bfff;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 25px #00bfff, 0 0 60px rgba(0,191,255,0.5);
+    display: flex;
+    flex-direction: column;
+  }
+  #chatBox h1 {
+    text-align: center;
+    font-size: 36px;
+    background: linear-gradient(90deg, #00bfff, #ffffff, #00bfff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 10px #00bfff;
+    margin-bottom: 5px;
+  }
+  #chatBox h2 {
+    text-align: center;
+    font-size: 16px;
+    color: #ccc;
+    margin: 0 0 15px 0;
+  }
+  #chat {
+    background: rgba(255,255,255,0.95);
+    border-radius: 10px;
+    padding: 15px;
+    height: 300px;
+    overflow-y: auto;
+    font-size: 14px;
+  }
+  #inputBox {
+    display: flex;
+    margin-top: 10px;
+  }
+  #pregunta {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  #enviar {
+    padding: 10px 16px;
+    border: none;
+    background: linear-gradient(90deg, #00bfff, #0088cc);
+    color: white;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 12px #00bfff;
+  }
+  #enviar:hover {
+    background: linear-gradient(90deg, #0088cc, #00bfff);
+  }
+  .mensaje {
+    margin-bottom: 8px;
+  }
+  .usuario {
+    color: #00bfff;
+    font-weight: bold;
+  }
+  .bot {
+    color: #000;
+  }
+</style>
+</head>
+<body>
+<div id="chatBox">
+  <h1>RobeeGPT</h1>
+  <h2>Tu asistente experto en motos Italika y Vento 🔧</h2>
+  <div id="chat"></div>
+  <div id="inputBox">
+    <input type="text" id="pregunta" placeholder="Escribe tu pregunta...">
+    <button id="enviar">Enviar</button>
+  </div>
+</div>
+
+<script>
+const KB = {
+  "w150": "Italika W150 / WS150: Cilindrada 149.6cc, 9.3 HP, velocidad 90 km/h. Mantenimiento: cambio de aceite cada 1,500-2,000 km, revisión de banda cada 1,000 km. Fallas: dificultad al encender, vibraciones, pérdida de potencia.",
+  "ft150": "Italika FT150: Cilindrada 149cc, 11.2 HP, velocidad 90 km/h. Mantenimiento: cambio de aceite cada 1,500 km, lubricar cadena cada 500 km, ajuste de válvulas cada 3,000 km. Fallas: falla de encendido, pérdida de tracción, motor irregular.",
+  "lithium": "Vento Lithium 150: Cilindrada 149.5cc, 10 HP, velocidad 85 km/h. Mantenimiento: cambio de aceite cada 1,500 km, revisión de banda cada 1,000 km, limpieza de filtro y carburador. Fallas: dificultad al encender, vibración excesiva, pérdida de potencia.",
+  "nkd125": "Vento NKD 125: Cilindrada 124.8cc, 8.5 HP, velocidad 80 km/h. Mantenimiento: cambio de aceite cada 1,500 km, revisión de cadena y frenos. Fallas: motor irregular, vibraciones.",
+  "carabela60": "Vento Carabela 60cc: Cilindrada 60cc, 4 HP, velocidad 60 km/h. Mantenimiento: cambio de aceite cada 1,000 km, revisión de frenos y cadena. Fallas: difícil arranque, pérdida de potencia."
+};
+
+function escribirAnimado(texto, div, callback) {
+  let i = 0;
+  div.innerHTML = "";
+  const interval = setInterval(() => {
+    div.innerHTML += texto.charAt(i);
+    i++;
+    if (i >= texto.length) {
+      clearInterval(interval);
+      if (callback) callback();
+    }
+    div.scrollTop = div.scrollHeight;
+  }, 20);
+}
+
+function responder(pregunta) {
+  pregunta = pregunta.toLowerCase();
+  for (let key in KB) {
+    if (pregunta.includes(key)) return KB[key];
+  }
+  return "No tengo información sobre ese modelo. Intenta con W150, FT150, Lithium, NKD o Carabela60.";
+}
+
+function enviarMensaje() {
+  const input = document.getElementById("pregunta");
+  const chat = document.getElementById("chat");
+  const texto = input.value.trim();
+  if (!texto) return;
+  
+  const usuarioDiv = document.createElement("div");
+  usuarioDiv.className = "mensaje usuario";
+  usuarioDiv.innerHTML = "<b>Tú:</b> " + texto;
+  chat.appendChild(usuarioDiv);
+  
+  const botDiv = document.createElement("div");
+  botDiv.className = "mensaje bot";
+  chat.appendChild(botDiv);
+  
+  escribirAnimado("<b>RobeeGPT:</b> " + responder(texto), botDiv);
+  
+  input.value = "";
+}
+
+document.getElementById("enviar").addEventListener("click", enviarMensaje);
+document.getElementById("pregunta").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    enviarMensaje();
+  }
+});
+</script>
+</body>
+</html>
